@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GET</title>
+</head>
+<body onload="get_games()">
+    <header>
+        <a href="index.html">Pagina principal</a>
+        <a href="post.html">Punto 2</a>
+        <a href="delete.html">Punto 3</a>
+        <a href="put.html">Punto 4</a>
+    </header>
+
+    <h1>Lista de juegos</h1>
+    <button onclick="get_games()">Buscar juegos</button>
+    <br><br>
+    <table border="5">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Genero</th>
+            </tr>
+        </thead>
+        <tbody id="tablaGames">
+        </tbody>
+    </table>
+    <script src="index.js"></script>
+</body>
+</html>

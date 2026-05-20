@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eliminar Juego</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body onload="cargarSelect()">
+    <header>
+        <a href="index.html">Página 1 - Ver</a>
+        <a href="post.html">Página 2 - Agregar</a>
+        <a href="delete.html">Página 3 - Eliminar</a>
+        <a href="put.html">Página 4 - Modificar</a>
+    </header>
+
+    <main>
+        <h1>Eliminar un Juego</h1>
+        
+        <label>Elige el juego a eliminar:</label>
+        
+        <!-- SELECT para elegir el juego -->
+        <select id="select_juego"></select>
+        
+        <br><br>
+        <button onclick="eliminarJuego()">Eliminar</button>
+    </main>
+
+    <footer>
+        <p>Integrantes: Luciano Parente, Julián Décima y Moisés Ticona</p>
+    </footer>
+
+    <script src="delete.js"></script>
+</body>
+</html>
