@@ -1,7 +1,6 @@
 var express = require('express'); //Tipo de servidor: Express
 var bodyParser = require('body-parser'); //Convierte los JSON
 var cors = require('cors');
-const { realizarQuery } = require('./modulos/mysql');
 
 var app = express(); //Inicializo express
 var port = process.env.PORT || 4000; //Ejecuto el servidor en el puerto 4000
@@ -10,6 +9,15 @@ var port = process.env.PORT || 4000; //Ejecuto el servidor en el puerto 4000
 app.use(bodyParser.urlencoded({extended:false}));
 app.use(bodyParser.json());
 app.use(cors());
+
+// Datos en memoria para simular la base de datos
+let games = [
+    { id_game: 1, game_name: "The Legend of Zelda", genre: "Adventure" },
+    { id_game: 2, game_name: "Super Mario Bros", genre: "Platform" },
+    { id_game: 3, game_name: "Call of Duty", genre: "Shooter" }
+];
+
+let nextId = 4;
 
 //Pongo el servidor a escuchar
 app.listen(port, function(){
@@ -29,11 +37,8 @@ app.get('/', function(req, res){
 
 
 app.get ('/saludo', async function (req,res) {
-	res.send({respuesta: "Hola"});
+res.send({respuesta: "Hola"});
 })
-
-
-
 
 
 
@@ -41,122 +46,45 @@ app.get ('/saludo', async function (req,res) {
 app.get('/games', async function(req,res){
     let respuesta;
     if (req.query.id_game != undefined) {
-        respuesta = await realizarQuery(`SELECT * FROM Games WHERE id_game=${req.query.id_game}`)
+        respuesta = games.filter(g => g.id_game == req.query.id_game);
     } else {
-        respuesta = await realizarQuery("SELECT * FROM Games");
+        respuesta = games;
     }    
     res.send(respuesta);
 })
 
 
 app.post('/games', async (req, res) => {
-    console.log(req.body) //Los pedidos post reciben los datos del req.body
-    realizarQuery(`
-        INSERT INTO Games (id_game, game_name, genre) VALUES
-        (${req.body.id_game}, "${req.body.game_name}", "${req.body.genre}");
-    `)
-    res.send("Juego agregado")
+    console.log(req.body);
+    const newGame = {
+        id_game: parseInt(req.body.id_game) || nextId++,
+        game_name: req.body.game_name,
+        genre: req.body.genre
+    };
+    games.push(newGame);
+    res.send("Juego agregado");
 });
 
 app.put('/games', async (req, res) => {
-    await realizarQuery(`
-        UPDATE Games 
-        SET game_name='${req.body.game_name}', 
-            genre='${req.body.genre}'
-        WHERE id_game=${req.body.id_game}
-    `);
-
-    res.send("Juego actualizado");
+    const index = games.findIndex(g => g.id_game == req.body.id_game);
+    if (index !== -1) {
+        games[index] = {
+            id_game: req.body.id_game,
+            game_name: req.body.game_name,
+            genre: req.body.genre
+        };
+        res.send("Juego actualizado");
+    } else {
+        res.status(404).send("Juego no encontrado");
+    }
 });
 
 app.delete('/games', async (req, res) => {
-    await realizarQuery(`
-        DELETE FROM Games WHERE id_game=${req.body.id_game}
-    `);
-
-    res.send("Juego eliminado");
-});
-
-
-app.get('/players', async function(req,res){
-    let respuesta;
-    if (req.query.id != undefined) {
-        respuesta = await realizarQuery(`SELECT * FROM Players WHERE id=${req.query.nombre}`)
+    const index = games.findIndex(g => g.id_game == req.body.id_game);
+    if (index !== -1) {
+        games.splice(index, 1);
+        res.send("Juego eliminado");
     } else {
-        respuesta = await realizarQuery("SELECT * FROM Players");
-    }    
-    res.send(respuesta);
-})
-
-app.post('/players', async (req, res) => {
-
-    console.log(req.body)
-    realizarQuery(`
-        INSERT INTO Players (id_player, name, age, country) VALUES
-        (${req.body.id_player}, '${req.body.name}', ${req.body.age}, '${req.body.country}')
-    `)
-    res.send("Jugador agregado")
-    
-});
-
-app.put('/players', async (req, res) => {
-    await realizarQuery(`
-        UPDATE Players 
-        SET name='${req.body.name}', 
-            age=${req.body.age}, 
-            country='${req.body.country}'
-        WHERE id_player=${req.body.id_player}
-    `);
-
-    res.send("Jugador actualizado");
-});
-
-app.delete('/players', async (req, res) => {
-    await realizarQuery(`
-        DELETE FROM Players WHERE id_player=${req.body.id_player}
-    `);
-
-    res.send("Jugador eliminado");
-});
-
-
-app.get('/scores', async function(req,res){
-    let respuesta;
-    if (req.query.id != undefined) {
-        respuesta = await realizarQuery(`SELECT * FROM Scores WHERE id=${req.query.id_player}`)
-    } else {
-        respuesta = await realizarQuery("SELECT * FROM Scores");
-    }    
-    res.send(respuesta);
-})
-
-
-app.post('/scores', async (req, res) => {
-    console.log(req.body)
-    realizarQuery(`
-        INSERT INTO Scores (id_score, id_player, id_game, score) VALUES
-        (${req.body.id_score}, ${req.body.id_player}, ${req.body.id_game}, ${req.body.score})
-    `)
-    res.send("Score agregado")
-
-});
-
-app.put('/scores', async (req, res) => {
-    await realizarQuery(`
-        UPDATE Scores 
-        SET id_player=${req.body.id_player}, 
-            id_game=${req.body.id_game}, 
-            score=${req.body.score}
-        WHERE id_score=${req.body.id_score}
-    `);
-
-    res.send("Score actualizado");
-});
-
-app.delete('/scores', async (req, res) => {
-    await realizarQuery(`
-        DELETE FROM Scores WHERE id_score=${req.body.id_score}
-    `);
-
-    res.send("Score eliminado");
+        res.status(404).send("Juego no encontrado");
+    }
 });
