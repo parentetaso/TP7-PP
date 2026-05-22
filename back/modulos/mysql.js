@@ -8,7 +8,7 @@ const SQL_CONFIGURATION_DATA =
 {
 	host: "localhost",
 	user: "root",
-	password: "sohcahtoa",
+	password: "",
 	database: "Games",
 	port: 3306,
 	charset: 'UTF8_GENERAL_CI'
